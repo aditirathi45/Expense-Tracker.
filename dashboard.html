@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="header-text">
+        <h1>Hello, <span class="text-primary">{{ current_user.username }}</span>! 👋</h1>
+        <p class="text-muted">Here is your expense overview.</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-primary btn-add" onclick="document.getElementById('add-expense-modal').classList.add('active')">
+            <i class='bx bx-plus'></i> Add Expense
+        </button>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="dashboard-stats">
+    <div class="stat-card pastel-blue">
+        <div class="stat-icon"><i class='bx bx-trending-up'></i></div>
+        <div class="stat-details">
+            <h3>Total Expenses</h3>
+            <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+        </div>
+    </div>
+    <div class="stat-card pastel-pink">
+        <div class="stat-icon"><i class='bx bx-receipt'></i></div>
+        <div class="stat-details">
+            <h3>Transactions</h3>
+            <h2>{{ expenses|length }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Chart -->
+    <div class="dashboard-card chart-card">
+        <div class="card-header">
+            <h3><i class='bx bx-pie-chart-alt-2'></i> Category Breakdown</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="expenseChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Expense List -->
+    <div class="dashboard-card table-card user-list-card">
+        <div class="card-header">
+            <h3><i class='bx bx-list-ul'></i> Recent Transactions</h3>
+        </div>
+        
+        <div class="table-responsive">
+            {% if expenses %}
+            <table class="expense-table" id="expensesTableData">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td class="text-muted">{{ expense.date.strftime('%b %d, %Y') }}</td>
+                        <td><span class="badge badge-{{ expense.category.lower() }}">{{ expense.category }}</span></td>
+                        <td>{{ expense.description or '-' }}</td>
+                        <td class="amount-col">₹{{ "%.2f"|format(expense.amount) }}</td>
+                        <td>
+                            <form action="{{ url_for('delete_expense', id=expense.id) }}" method="POST" class="delete-form">
+                                <button type="submit" class="btn-icon delete-btn" title="Delete" onclick="return confirm('Delete this expense?');">
+                                    <i class='bx bx-trash'></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <i class='bx bxs-wallet-alt'></i>
+                <p>No expenses found. Add your first expense above!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal overlay" id="add-expense-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Expense</h3>
+            <button class="close-btn" onclick="document.getElementById('add-expense-modal').classList.remove('active')"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="modal-body">
+            <form action="{{ url_for('add_expense') }}" method="POST" class="expense-form">
+                <div class="form-group">
+                    <label for="amount">Amount (₹)</label>
+                    <div class="input-icon">
+                        <i class='bx bx-rupee'></i>
+                        <input type="number" step="0.01" min="0" id="amount" name="amount" required placeholder="0.00">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <div class="input-icon">
+                        <i class='bx bx-category'></i>
+                        <select id="category" name="category" required>
+                            <option value="" disabled selected>Select Category</option>
+                            <option value="Food">Food 🍔</option>
+                            <option value="Transport">Transport 🚗</option>
+                            <option value="Shopping">Shopping 🛍️</option>
+                            <option value="Bills">Bills 💡</option>
+                            <option value="Entertainment">Entertainment 🎬</option>
+                            <option value="Other">Other 📦</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <div class="input-icon">
+                        <i class='bx bx-calendar'></i>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description (Optional)</label>
+                    <div class="input-icon">
+                        <i class='bx bx-text'></i>
+                        <input type="text" id="description" name="description" placeholder="What was this for?">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Log Expense</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.expenseData = [
+        {% for expense in expenses %}
+        { category: "{{ expense.category }}", amount: {{ expense.amount }} }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+</script>
+{% endblock %}

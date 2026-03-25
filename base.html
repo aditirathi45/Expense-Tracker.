@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendSync - {% block title %}{% endblock %}</title>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Boxicons for modern icons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Dark Mode Initializer -->
+    <script>
+        const savedTheme = localStorage.getItem('spendsync_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-logo">
+                <div class="logo-icon"><i class='bx bxs-wallet-alt'></i></div> SpendSync
+            </a>
+            <div class="nav-links">
+                <button id="theme-toggle" class="theme-btn" title="Toggle Theme">
+                    <i class='bx bx-moon'></i>
+                </button>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin') }}" class="nav-btn"><i class='bx bx-shield-quarter'></i> Admin</a>
+                    {% endif %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-btn"><i class='bx bxs-dashboard'></i> Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="nav-btn logout-btn" title="Logout"><i class='bx bx-log-out'></i></a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-btn">Log In</a>
+                    <a href="{{ url_for('signup') }}" class="nav-btn btn-primary">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <!-- Flash messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class='bx bx-info-circle'></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

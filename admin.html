@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="header-text">
+        <h1><i class='bx bx-shield-quarter text-primary'></i> Admin Dashboard</h1>
+        <p class="text-muted">System Overview & User Management</p>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="dashboard-stats admin-stats">
+    <div class="stat-card pastel-blue">
+        <div class="stat-icon"><i class='bx bx-group'></i></div>
+        <div class="stat-details">
+            <h3>Total Users</h3>
+            <h2>{{ users|length }}</h2>
+        </div>
+    </div>
+    <div class="stat-card pastel-purple">
+        <div class="stat-icon"><i class='bx bx-receipt'></i></div>
+        <div class="stat-details">
+            <h3>Transactions Logged</h3>
+            <h2>{{ total_expenses|length }}</h2>
+        </div>
+    </div>
+    <div class="stat-card pastel-green">
+        <div class="stat-icon"><i class='bx bx-rupee'></i></div>
+        <div class="stat-details">
+            <h3>System Wide Expenses</h3>
+            <h2>₹{{ "%.2f"|format(total_amount) }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid admin-grid">
+    <!-- User List -->
+    <div class="dashboard-card table-card user-list-card">
+        <div class="card-header">
+            <h3><i class='bx bx-user-pin'></i> All Users</h3>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td class="text-muted">#{{ user.id }}</td>
+                        <td>
+                            <div class="user-info-cell">
+                                <span class="user-name">{{ user.username }}</span>
+                                <span class="user-email text-muted">{{ user.email }}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-{{ 'admin' if user.role == 'admin' else 'user' }}">{{ user.role|title }}</span></td>
+                        <td>
+                            {% if user.role != 'admin' %}
+                            <form action="{{ url_for('delete_user', id=user.id) }}" method="POST" class="delete-form">
+                                <button type="submit" class="btn-sm btn-danger" onclick="return confirm('WARNING: This will delete the user and ALL their expenses. Continue?');">
+                                    <i class='bx bx-trash'></i> Delete
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted text-sm"><i class='bx bx-lock'></i> Protected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Global Expenses -->
+    <div class="dashboard-card table-card user-list-card">
+        <div class="card-header">
+            <h3><i class='bx bx-globe'></i> Global Transaction Log</h3>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in total_expenses[:50] %}
+                    <tr>
+                        <td class="text-muted">#{{ expense.user_id }}</td>
+                        <td class="text-muted">{{ expense.date.strftime('%b %d, %Y') }}</td>
+                        <td><span class="badge badge-{{ expense.category.lower() }}">{{ expense.category }}</span></td>
+                        <td class="amount-col">₹{{ "%.2f"|format(expense.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if total_expenses|length > 50 %}
+            <div class="text-center" style="padding: 1rem;">
+                <p class="text-muted" style="font-size: 0.85rem;">Showing latest 50 transactions.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
